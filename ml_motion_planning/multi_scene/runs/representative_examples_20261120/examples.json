@@ -1,0 +1,64 @@
+{
+  "evaluation": "/home/harry/dobot_ws/src/DOBOT_6Axis_ROS2_V4/ml_motion_planning/multi_scene/runs/eval_val_20261120_132539",
+  "device": "cpu",
+  "note": "Regenerated, not archived original trajectories. Historical flags may not match. Device, software or checkpoint changes can change paths. Recheck with MoveIt.",
+  "examples": [
+    {
+      "file": "row000_scene0006_candidate00.npz",
+      "row": 0,
+      "dataset_index": 3053,
+      "scene_id": 6,
+      "candidate": 0,
+      "historical_valid": false,
+      "historical_successful_candidates": [
+        3
+      ],
+      "regenerated_within_limits": true,
+      "regenerated_collision_checked": false,
+      "max_joint_jump_rad": 0.22786933183670044
+    },
+    {
+      "file": "row000_scene0006_candidate03.npz",
+      "row": 0,
+      "dataset_index": 3053,
+      "scene_id": 6,
+      "candidate": 3,
+      "historical_valid": true,
+      "historical_successful_candidates": [
+        3
+      ],
+      "regenerated_within_limits": true,
+      "regenerated_collision_checked": false,
+      "max_joint_jump_rad": 0.36768198013305664
+    },
+    {
+      "file": "row005_scene0015_candidate00.npz",
+      "row": 5,
+      "dataset_index": 500,
+      "scene_id": 15,
+      "candidate": 0,
+      "historical_valid": true,
+      "historical_successful_candidates": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "regenerated_within_limits": true,
+      "regenerated_collision_checked": false,
+      "max_joint_jump_rad": 0.14943218231201172
+    },
+    {
+      "file": "row060_scene0077_candidate00.npz",
+      "row": 60,
+      "dataset_index": 2629,
+      "scene_id": 77,
+      "candidate": 0,
+      "historical_valid": false,
+      "historical_successful_candidates": [],
+      "regenerated_within_limits": true,
+      "regenerated_collision_checked": false,
+      "max_joint_jump_rad": 0.15350335836410522
+    }
+  ]
+}

@@ -43,7 +43,7 @@ CONFIG = {
     "check_step": 0.05,
 
     # Random Seed
-    "seed": 7,
+    "seed": 7,      # 这个seed是起点，终点的随机种子，和障碍物的随机种子无关
 
     # Dataset Output
     "output": "data/val_dataset.npz"
@@ -89,16 +89,18 @@ def resample_joint_path(path, count=NUM_WAYPOINTS):
 
 class Collector(Node):
     def __init__(self, args):
-        super().__init__('ml_dataset_collector')
+        # 环境准备
+        super().__init__('ml_dataset_collector')    # 初始化 ROS2 节点，节点名称为 ml_dataset_collector
         self.args = args
-        self.planner = self.create_client(GetMotionPlan, '/plan_kinematic_path')
-        self.scenes = self.create_client(GetPlanningScene, '/get_planning_scene')
-        self.apply = self.create_client(ApplyPlanningScene, '/apply_planning_scene')
-        self.validity = self.create_client(GetStateValidity, '/check_state_validity')
+        self.planner = self.create_client(GetMotionPlan, '/plan_kinematic_path')            # 请求规划路径
+        self.scenes = self.create_client(GetPlanningScene, '/get_planning_scene')           # 请求获取规划场景
+        self.apply = self.create_client(ApplyPlanningScene, '/apply_planning_scene')        # 修改场景
+        self.validity = self.create_client(GetStateValidity, '/check_state_validity')       # 请求检查姿态有效性
+        # 等待所有服务可用
         for name, client in [('plan', self.planner), ('scene', self.scenes),
                              ('apply', self.apply), ('validity', self.validity)]:
             if not client.wait_for_service(timeout_sec=15.0):
-                raise RuntimeError(f'Missing MoveIt service ({name}). Start move_group first.')
+                raise RuntimeError(f'Missing MoveIt service ({name}). Start move_group first.') # 超15秒报错
         self.rng = np.random.default_rng(args.seed)
         self.previous_ids = []
 
@@ -116,6 +118,7 @@ class Collector(Node):
         # 加入地面（只需一次）
         apply_scene(self, self.apply, [generate_ground()])
 
+    # 统一发送服务请求
     def request(self, client, request, timeout=30):
         future = client.call_async(request)
         rclpy.spin_until_future_complete(self, future, timeout_sec=timeout)
@@ -123,6 +126,7 @@ class Collector(Node):
             raise RuntimeError(f'Service call failed or timed out: {future.exception() if future.done() else "timeout"}')
         return future.result()
 
+    # 获取当前机器人状态
     def current_state(self):
         req = GetPlanningScene.Request()
         req.components.components = PlanningSceneComponents.ROBOT_STATE
@@ -133,6 +137,7 @@ class Collector(Node):
             raise RuntimeError(f'Joint(s) absent from planning scene: {missing}')
         return np.array([by_name[j] for j in self.args.joints], dtype=float)
 
+    # 把关节包装成ROS消息
     def joint_state(self, angles):
         state = RobotState()
         state.joint_state = JointState()
@@ -141,12 +146,14 @@ class Collector(Node):
         state.is_diff = True  # preserve non-group joints in MoveIt current state
         return state
 
+    # 用MoveIt2服务检查关节角度是否有效
     def is_valid(self, angles):
         req = GetStateValidity.Request()
         req.robot_state = self.joint_state(angles)
         req.group_name = self.args.group
         return bool(self.request(self.validity, req).valid)
 
+    # 随即找一个有效的关节角度配置
     def sample_valid_configuration(self, max_trials=100):
 
         for _ in range(max_trials):
@@ -161,6 +168,7 @@ class Collector(Node):
 
         return None
 
+    # 设置障碍物
     def set_obstacles(self):
         # Reuse the existing helpers in dobot_planning_scene/random_scene.py.
         from dobot_planning_scene.random_scene import apply_scene, remove_spheres
@@ -171,7 +179,7 @@ class Collector(Node):
             remove_spheres(self, self.apply, self.previous_ids)
             self.previous_ids = []
 
-        seed = 0 #fixed scene for now, can be randomized if needed
+        seed = 0        # 这个seed是球体生成器的随机种子
         objects = generate_grid_spheres(
             num_spheres=self.args.obstacles, random_seed=seed
         )
@@ -197,6 +205,7 @@ class Collector(Node):
         return encoded
 
     def plan(self, start, goal):
+        # Fill in the motion plan request
         req = GetMotionPlan.Request()
         motion = req.motion_plan_request
         motion.group_name = self.args.group
@@ -204,6 +213,8 @@ class Collector(Node):
         motion.allowed_planning_time = self.args.planning_time
         motion.num_planning_attempts = 1
         motion.start_state = self.joint_state(start)
+
+        # 为目标的每个关节创建约束
         constraints = Constraints()
         for name, angle in zip(self.args.joints, goal):
             jc = JointConstraint()
@@ -216,6 +227,7 @@ class Collector(Node):
         motion.goal_constraints = [constraints]
         response = self.request(self.planner, req, timeout=self.args.planning_time + 15)
         result = response.motion_plan_response
+
         if result.error_code.val != MoveItErrorCodes.SUCCESS:
             return None
         trajectory = result.trajectory.joint_trajectory
@@ -226,15 +238,17 @@ class Collector(Node):
         return np.array([[pt.positions[k] for k in indices]
                          for pt in trajectory.points], dtype=float)
 
+    # 检查整条路径是否有效（包括插值点）
     def path_valid(self, waypoints):
         # Check additional interpolated configurations between stored waypoints.
         for a, b in zip(waypoints[:-1], waypoints[1:]):
-            steps = max(1, int(np.ceil(np.max(np.abs(b - a)) / self.args.check_step)))
+            steps = max(1, int(np.ceil(np.max(np.abs(b - a)) / self.args.check_step)))      # 计算需要插入多少段
             for t in np.linspace(0, 1, steps + 1):
                 if not self.is_valid(a + t * (b - a)):
                     return False
         return True
-    
+
+    # 检查中间插值点的直线路径是否有效
     def straight_path_valid(self, start, goal):
 
         straight = np.linspace(start, goal, NUM_WAYPOINTS)

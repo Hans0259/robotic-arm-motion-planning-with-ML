@@ -82,15 +82,6 @@ def generate_grid_spheres(
                    for other, other_radius in accepted):
                 continue
 
-            # # 检查新球体是否与排除的盒子重叠
-            # if any(
-            #     sum(max(lo - value, 0.0, value - hi) ** 2
-            #         for value, (lo, hi) in zip(centre, box))
-            #     <= (radius + min_gap) ** 2
-            #     for box in exclusion_boxes
-            # ):
-            #     continue
-
             sphere = generate_spheres(radius, *centre, f'sphere_{len(spheres)}')
 
             spheres.append(sphere)

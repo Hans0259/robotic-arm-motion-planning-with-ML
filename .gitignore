@@ -9,3 +9,7 @@ __pycache__/
 build/
 install/
 log/
+
+# Local multi-scene datasets and model artifacts
+ml_motion_planning/multi_scene/**/*.npz
+ml_motion_planning/multi_scene/**/*.pth

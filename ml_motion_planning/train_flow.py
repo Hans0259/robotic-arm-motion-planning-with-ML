@@ -4,7 +4,8 @@ from pathlib import Path
 import torch
 
 from torch_dataset import RobotTrajectoryDataset
-from flow_model import FlowMatchingModel, straight_line_middle
+from flow_model import straight_line_middle
+from model_factory import build_model
 
 # ==========================================
 # Training Configuration
@@ -26,6 +27,8 @@ AUGMENT_REVERSE = True
 SEED = 0
 
 MODEL_KWARGS = dict(hidden=2048, emb=128, n_blocks=6)
+MODEL_TYPE = 'mlp'
+VAL_BATCH_SIZE = 256
 
 DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
@@ -108,7 +111,8 @@ def main():
     # ------------------------------------------
     model_kwargs = dict(dof=dof, num_waypoints=num_waypoints, **MODEL_KWARGS)
 
-    model = FlowMatchingModel(**model_kwargs).to(DEVICE)
+    model = build_model(MODEL_TYPE, model_kwargs).to(DEVICE)
+    print(f"Architecture: {MODEL_TYPE}, parameters: {sum(p.numel() for p in model.parameters()):,}")
 
     ema_model = copy.deepcopy(model)
     ema_model.eval()
@@ -178,9 +182,15 @@ def main():
         if (epoch + 1) % LOG_EVERY == 0 or epoch == 0:
 
             with torch.no_grad():
-                val_loss = flow_matching_loss(
-                    ema_model, val, z_val, val_idx, val_epsilon, val_t
-                ).item()
+                # Sequence models otherwise hold the full validation batch's
+                # feature maps in memory. Weight chunks by sample count.
+                val_loss = 0.0
+                for first in range(0, num_val, VAL_BATCH_SIZE):
+                    last = min(first + VAL_BATCH_SIZE, num_val)
+                    val_loss += flow_matching_loss(
+                        ema_model, val, z_val, val_idx[first:last],
+                        val_epsilon[first:last], val_t[first:last]
+                    ).item() * (last - first) / num_val
 
             marker = ""
             if val_loss < best_val:
@@ -188,6 +198,7 @@ def main():
                 torch.save(
                     {
                         "model": ema_model.state_dict(),
+                        "model_type": MODEL_TYPE,
                         "model_kwargs": model_kwargs,
                         "res_std": res_std.cpu(),
                     },

@@ -1,0 +1,145 @@
+{
+  "model": "/home/harry/dobot_ws/src/DOBOT_6Axis_ROS2_V4/ml_motion_planning/multi_scene/runs/flow_unet_mixed_203/flow_model.pth",
+  "dataset": "/home/harry/dobot_ws/src/DOBOT_6Axis_ROS2_V4/ml_motion_planning/multi_scene/data/splits_completed_164/val_dataset.npz",
+  "seed": 0,
+  "candidates": 8,
+  "steps": 50,
+  "overall": {
+    "cases": 320,
+    "expert_valid": 1.0,
+    "straight_valid": 0.0,
+    "success_at_1": 0.075,
+    "per_candidate_success": 0.053125,
+    "success_at_k": 0.2875
+  },
+  "by_scene": {
+    "6": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.05,
+      "per_candidate_success": 0.05625,
+      "success_at_k": 0.25
+    },
+    "15": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.1,
+      "per_candidate_success": 0.06875,
+      "success_at_k": 0.35
+    },
+    "16": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.05,
+      "per_candidate_success": 0.0625,
+      "success_at_k": 0.35
+    },
+    "23": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.1,
+      "per_candidate_success": 0.075,
+      "success_at_k": 0.4
+    },
+    "30": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.0,
+      "per_candidate_success": 0.01875,
+      "success_at_k": 0.15
+    },
+    "31": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.05,
+      "per_candidate_success": 0.05,
+      "success_at_k": 0.3
+    },
+    "34": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.05,
+      "per_candidate_success": 0.03125,
+      "success_at_k": 0.2
+    },
+    "35": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.05,
+      "per_candidate_success": 0.0125,
+      "success_at_k": 0.1
+    },
+    "44": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.0,
+      "per_candidate_success": 0.0125,
+      "success_at_k": 0.1
+    },
+    "49": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.1,
+      "per_candidate_success": 0.06875,
+      "success_at_k": 0.35
+    },
+    "58": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.15,
+      "per_candidate_success": 0.0625,
+      "success_at_k": 0.3
+    },
+    "60": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.15,
+      "per_candidate_success": 0.0625,
+      "success_at_k": 0.3
+    },
+    "77": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.05,
+      "per_candidate_success": 0.10625,
+      "success_at_k": 0.55
+    },
+    "109": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.1,
+      "per_candidate_success": 0.0875,
+      "success_at_k": 0.5
+    },
+    "138": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.15,
+      "per_candidate_success": 0.0375,
+      "success_at_k": 0.2
+    },
+    "152": {
+      "cases": 20,
+      "expert_valid": 1.0,
+      "straight_valid": 0.0,
+      "success_at_1": 0.05,
+      "per_candidate_success": 0.0375,
+      "success_at_k": 0.2
+    }
+  }
+}
